@@ -7,25 +7,28 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -35,7 +38,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -43,8 +45,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+private val dateFormat = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TestScreen(viewModel: TestViewModel = viewModel()) {
+fun TestScreen(viewModel: TestViewModel = viewModel(), onBack: () -> Unit = {}) {
     val sender by viewModel.sender.collectAsState()
     val body by viewModel.body.collectAsState()
     val testResults by viewModel.testResults.collectAsState()
@@ -65,88 +70,109 @@ fun TestScreen(viewModel: TestViewModel = viewModel()) {
         viewModel.checkPermission()
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text("Test Rules", style = MaterialTheme.typography.headlineMedium)
-
-        // Manual input
-        OutlinedTextField(
-            value = sender,
-            onValueChange = { viewModel.updateSender(it) },
-            label = { Text("Sender") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = body,
-            onValueChange = { viewModel.updateBody(it) },
-            label = { Text("Message Body") },
-            minLines = 3,
-            maxLines = 5,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            OutlinedButton(
-                onClick = {
-                    if (hasPermission) {
-                        viewModel.loadInbox()
-                        showInbox = !showInbox
-                    } else {
-                        permissionLauncher.launch(Manifest.permission.READ_SMS)
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Test Rules") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
-                },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(if (showInbox) "Hide Inbox" else "Pick from Inbox")
-            }
-            Button(
-                onClick = { viewModel.runTest() },
-                enabled = body.isNotBlank(),
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("Test")
-            }
+                }
+            )
         }
+    ) { padding ->
+        // Use single LazyColumn to avoid nested scroll crash (C1)
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Manual input fields
+            item {
+                OutlinedTextField(
+                    value = sender,
+                    onValueChange = { viewModel.updateSender(it) },
+                    label = { Text("Sender") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            item {
+                OutlinedTextField(
+                    value = body,
+                    onValueChange = { viewModel.updateBody(it) },
+                    label = { Text("Message Body") },
+                    minLines = 3,
+                    maxLines = 5,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
-        // Inbox messages
-        if (showInbox && inboxMessages.isNotEmpty()) {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 250.dp)
-                        .padding(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+            // Action buttons
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(inboxMessages) { msg ->
-                        InboxItem(msg) {
-                            viewModel.selectMessage(msg)
-                            showInbox = false
+                    OutlinedButton(
+                        onClick = {
+                            if (hasPermission) {
+                                viewModel.loadInbox()
+                                showInbox = !showInbox
+                            } else {
+                                permissionLauncher.launch(Manifest.permission.READ_SMS)
+                            }
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(if (showInbox) "Hide Inbox" else "Pick from Inbox")
+                    }
+                    Button(
+                        onClick = { viewModel.runTest() },
+                        enabled = body.isNotBlank() && sender.isNotBlank(),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Test")
+                    }
+                }
+            }
+
+            // Inbox messages (non-lazy Column with heightIn to avoid nested LazyColumn)
+            if (showInbox && inboxMessages.isNotEmpty()) {
+                item {
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 300.dp)
+                                .padding(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            inboxMessages.take(50).forEach { msg ->
+                                InboxItem(msg) {
+                                    viewModel.selectMessage(msg)
+                                    showInbox = false
+                                }
+                            }
                         }
                     }
                 }
             }
-        }
 
-        // Test results
-        if (testResults.isNotEmpty()) {
-            HorizontalDivider()
-            Text("Results", style = MaterialTheme.typography.titleMedium)
+            // Test results
+            if (testResults.isNotEmpty()) {
+                item { HorizontalDivider() }
+                item { Text("Results", style = MaterialTheme.typography.titleMedium) }
 
-            testResults.forEach { result ->
-                TestResultItem(
-                    result = result,
-                    onPush = { viewModel.pushToFeishu(result.rule.name) }
-                )
+                items(testResults, key = { it.id }) { result ->
+                    TestResultItem(
+                        result = result,
+                        onPush = { viewModel.pushToFeishu(result.id) }
+                    )
+                }
             }
         }
     }
@@ -154,8 +180,7 @@ fun TestScreen(viewModel: TestViewModel = viewModel()) {
 
 @Composable
 private fun InboxItem(msg: SmsMessage, onClick: () -> Unit) {
-    val dateStr = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
-        .format(Date(msg.timestamp))
+    val dateStr = dateFormat.format(Date(msg.timestamp))
 
     Card(
         modifier = Modifier
@@ -186,12 +211,16 @@ private fun InboxItem(msg: SmsMessage, onClick: () -> Unit) {
 
 @Composable
 private fun TestResultItem(result: RuleTestResult, onPush: () -> Unit) {
-    val bgColor = if (result.matched) Color(0x1A4CAF50) else Color(0x0A000000)
-    val statusColor = if (result.matched) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onSurfaceVariant
+    val matchedColor = MaterialTheme.colorScheme.primaryContainer
+    val unmatchedColor = MaterialTheme.colorScheme.surfaceVariant
+    val matchedTextColor = MaterialTheme.colorScheme.primary
+    val errorColor = MaterialTheme.colorScheme.error
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = bgColor)
+        colors = CardDefaults.cardColors(
+            containerColor = if (result.matched) matchedColor else unmatchedColor
+        )
     ) {
         Row(
             modifier = Modifier
@@ -204,28 +233,35 @@ private fun TestResultItem(result: RuleTestResult, onPush: () -> Unit) {
                 Text(result.rule.name, style = MaterialTheme.typography.titleSmall)
                 Text(
                     if (result.matched) "Matched" else "No match",
-                    color = statusColor,
+                    color = if (result.matched) matchedTextColor else MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
-                if (result.pushStatus.isNotEmpty() && result.pushStatus != "pushing") {
+                if (result.pushState == PushState.FAILED && result.errorMessage != null) {
                     Text(
-                        result.pushStatus,
+                        result.errorMessage,
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (result.pushStatus == "success") Color(0xFF4CAF50) else Color(0xFFF44336)
+                        color = errorColor
+                    )
+                }
+                if (result.pushState == PushState.SUCCESS) {
+                    Text(
+                        "Pushed successfully",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = matchedTextColor
                     )
                 }
             }
             if (result.matched) {
                 TextButton(
                     onClick = onPush,
-                    enabled = result.pushStatus != "pushing"
+                    enabled = result.pushState != PushState.PUSHING
                 ) {
                     Text(
-                        when (result.pushStatus) {
-                            "pushing" -> "Pushing..."
-                            "success" -> "Pushed!"
-                            "" -> "Push"
-                            else -> "Retry"
+                        when (result.pushState) {
+                            PushState.PUSHING -> "Pushing..."
+                            PushState.SUCCESS -> "Pushed!"
+                            PushState.IDLE -> "Push"
+                            PushState.FAILED -> "Retry"
                         }
                     )
                 }

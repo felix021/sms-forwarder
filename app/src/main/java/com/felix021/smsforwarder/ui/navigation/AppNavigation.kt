@@ -23,6 +23,6 @@ fun AppNavigation(navController: NavHostController, modifier: Modifier = Modifie
         composable(Routes.LOG) { LogScreen() }
         composable(Routes.RULES) { RulesScreen(onNavigateToTest = { navController.navigate(Routes.TEST) }) }
         composable(Routes.SETTINGS) { SettingsScreen() }
-        composable(Routes.TEST) { TestScreen() }
+        composable(Routes.TEST) { TestScreen(onBack = { navController.popBackStack() }) }
     }
 }

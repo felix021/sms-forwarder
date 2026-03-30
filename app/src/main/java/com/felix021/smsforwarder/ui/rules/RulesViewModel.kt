@@ -23,34 +23,40 @@ class RulesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun saveRule(index: Int?, rule: ForwardRule) {
-        val config = configManager.load()
-        val updatedRules = config.rules.toMutableList()
-        if (index != null && index in updatedRules.indices) {
-            updatedRules[index] = rule
-        } else {
-            updatedRules.add(rule)
+        synchronized(configManager) {
+            val config = configManager.load()
+            val updatedRules = config.rules.toMutableList()
+            if (index != null && index in updatedRules.indices) {
+                updatedRules[index] = rule
+            } else {
+                updatedRules.add(rule)
+            }
+            configManager.save(config.copy(rules = updatedRules))
+            _rules.value = updatedRules
         }
-        configManager.save(config.copy(rules = updatedRules))
-        _rules.value = updatedRules
     }
 
     fun deleteRule(index: Int) {
-        val config = configManager.load()
-        val updatedRules = config.rules.toMutableList()
-        if (index in updatedRules.indices) {
-            updatedRules.removeAt(index)
-            configManager.save(config.copy(rules = updatedRules))
-            _rules.value = updatedRules
+        synchronized(configManager) {
+            val config = configManager.load()
+            val updatedRules = config.rules.toMutableList()
+            if (index in updatedRules.indices) {
+                updatedRules.removeAt(index)
+                configManager.save(config.copy(rules = updatedRules))
+                _rules.value = updatedRules
+            }
         }
     }
 
     fun toggleRule(index: Int) {
-        val config = configManager.load()
-        val updatedRules = config.rules.toMutableList()
-        if (index in updatedRules.indices) {
-            updatedRules[index] = updatedRules[index].copy(enabled = !updatedRules[index].enabled)
-            configManager.save(config.copy(rules = updatedRules))
-            _rules.value = updatedRules
+        synchronized(configManager) {
+            val config = configManager.load()
+            val updatedRules = config.rules.toMutableList()
+            if (index in updatedRules.indices) {
+                updatedRules[index] = updatedRules[index].copy(enabled = !updatedRules[index].enabled)
+                configManager.save(config.copy(rules = updatedRules))
+                _rules.value = updatedRules
+            }
         }
     }
 }

@@ -46,7 +46,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 val body = response.body?.string() ?: ""
                 if (response.isSuccessful) {
                     val remoteConfig = configManager.parseYaml(body)
-                    configManager.save(remoteConfig)
+                    val localConfig = configManager.load()
+                    configManager.save(localConfig.copy(rules = remoteConfig.rules))
                     _syncStatus.value = "Synced: ${remoteConfig.rules.size} rule(s) loaded"
                 } else {
                     _syncStatus.value = "Failed: HTTP ${response.code}"

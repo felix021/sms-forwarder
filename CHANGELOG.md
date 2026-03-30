@@ -1,5 +1,12 @@
 # SMS Forwarder — Changelog
 
+## v1.3 (versionCode 4) — 2026-03-30
+
+### New Features
+- **i18n support** — full Chinese/English localization, including app name ("短信转发" / "SMS Forwarder"), all UI screens, dialogs, instructions, and notifications. Language follows system locale.
+
+---
+
 ## v1.2 (versionCode 3) — 2026-03-30
 
 ### New Features
@@ -32,6 +39,8 @@
 - Material3 theme colors throughout (removed hard-coded hex)
 - Edge-to-edge display with proper window insets
 - Settings screen scrollable for additional cards
+
+---
 
 ## v1.0 (versionCode 1) — 2026-03-30
 

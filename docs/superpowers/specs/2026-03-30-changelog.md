@@ -1,0 +1,48 @@
+# SMS Forwarder — Changelog
+
+## v1.2 (versionCode 3) — 2026-03-30
+
+### New Features
+- **Test Rules screen** — test regex rules against SMS messages with optional push to Feishu
+  - Manual input (sender + body) or pick from inbox
+  - Shows matched/unmatched rules with "Push" button for end-to-end testing
+  - Back navigation via TopAppBar
+- **In-app received SMS log** — all incoming SMS captured in `received_sms` Room table, ensuring verification codes hidden by OS still appear in "Pick from Inbox"
+- **Broader SMS query** — reads from `content://sms` (all categories) instead of just `content://sms/inbox` to surface verification codes filtered by OS
+- **Sync confirmation dialog** — "Sync Now" fetches remote config, shows rule details, requires user confirmation before applying
+- **Instructions page** (Chinese) — accessible from Settings, covers Feishu bot setup, rule configuration, testing, remote config YAML format, and troubleshooting
+- **SMS protection instruction** — Settings card guiding users to disable 验证码安全保护 in system SMS app
+- **Service status toggle** — Switch in Settings to start/stop the forwarding service
+- **Custom app icon** — blue circle with message bubble, forward arrows, and sparkles
+
+### Bug Fixes
+- **SmsReceiver unmanaged coroutine** — added `goAsync()` + `pendingResult.finish()` to prevent Android from killing the receiver mid-work
+- **OkHttpClient per instance** — shared singleton on `SmsForwarderApp`, injected via constructor
+- **Remote sync overwrites local config** — now merges only rules, preserves local `remoteConfigUrl`
+- **Regex compiled on every SMS** — `ConcurrentHashMap` cache in `RuleEngine`
+- **RulesViewModel read-modify-write race** — `synchronized(configManager)` blocks
+- **Deprecated `getRunningServices()`** — replaced with `SmsForwarderService.isRunning` companion flag
+- **Nested scroll crash in TestScreen** — replaced nested `LazyColumn` with single `LazyColumn` + scrollable `Column` for inbox
+- **Push state race condition** — stable ID-based tracking instead of index-based
+- **Room TypeConverter** — explicit `Converters` class for `PushStatus` enum
+- **Scrollable inbox picker** — inbox message list now scrolls within container
+
+### UI Improvements
+- Side-by-side FABs on Rules screen (Test + Add, same size)
+- Material3 theme colors throughout (removed hard-coded hex)
+- Edge-to-edge display with proper window insets
+- Settings screen scrollable for additional cards
+
+## v1.0 (versionCode 1) — 2026-03-30
+
+### Initial Release
+- Background SMS monitoring via manifest-registered `BroadcastReceiver`
+- Foreground service for reliable operation on OnePlus/ColorOS
+- Configurable regex rules (multiple patterns per rule, per-rule webhook)
+- Feishu rich card notifications via custom bot webhook
+- Retry with exponential backoff (WorkManager, 3 attempts)
+- YAML config with remote sync support
+- Room database for forwarding log (auto-pruned to 500 entries)
+- Auto-start on boot via `BOOT_COMPLETED` receiver
+- Jetpack Compose + Material 3 UI with 3 screens (Log, Rules, Settings)
+- Battery optimization bypass guidance

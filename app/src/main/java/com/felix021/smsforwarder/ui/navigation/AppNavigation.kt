@@ -8,18 +8,21 @@ import androidx.navigation.compose.composable
 import com.felix021.smsforwarder.ui.log.LogScreen
 import com.felix021.smsforwarder.ui.rules.RulesScreen
 import com.felix021.smsforwarder.ui.settings.SettingsScreen
+import com.felix021.smsforwarder.ui.test.TestScreen
 
 object Routes {
     const val LOG = "log"
     const val RULES = "rules"
     const val SETTINGS = "settings"
+    const val TEST = "test"
 }
 
 @Composable
 fun AppNavigation(navController: NavHostController, modifier: Modifier = Modifier) {
     NavHost(navController = navController, startDestination = Routes.LOG, modifier = modifier) {
         composable(Routes.LOG) { LogScreen() }
-        composable(Routes.RULES) { RulesScreen() }
+        composable(Routes.RULES) { RulesScreen(onNavigateToTest = { navController.navigate(Routes.TEST) }) }
         composable(Routes.SETTINGS) { SettingsScreen() }
+        composable(Routes.TEST) { TestScreen() }
     }
 }

@@ -11,10 +11,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -35,7 +37,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.felix021.smsforwarder.model.ForwardRule
 
 @Composable
-fun RulesScreen(viewModel: RulesViewModel = viewModel()) {
+fun RulesScreen(viewModel: RulesViewModel = viewModel(), onNavigateToTest: () -> Unit = {}) {
     val rules by viewModel.rules.collectAsState()
     var showDialog by remember { mutableStateOf(false) }
     var editIndex by remember { mutableStateOf<Int?>(null) }
@@ -43,12 +45,20 @@ fun RulesScreen(viewModel: RulesViewModel = viewModel()) {
 
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(onClick = {
-                editIndex = null
-                editRule = ForwardRule()
-                showDialog = true
-            }) {
-                Icon(Icons.Default.Add, contentDescription = "Add Rule")
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.End
+            ) {
+                SmallFloatingActionButton(onClick = {
+                    editIndex = null
+                    editRule = ForwardRule()
+                    showDialog = true
+                }) {
+                    Icon(Icons.Default.Add, contentDescription = "Add Rule")
+                }
+                FloatingActionButton(onClick = onNavigateToTest) {
+                    Icon(Icons.Default.PlayArrow, contentDescription = "Test Rules")
+                }
             }
         }
     ) { padding ->

@@ -5,16 +5,22 @@ import java.util.concurrent.ConcurrentHashMap
 
 class RuleEngine {
 
-    private val regexCache = ConcurrentHashMap<String, Regex?>()
+    // Use a sentinel to represent invalid patterns, since ConcurrentHashMap does not allow null values
+    private val invalidSentinel = Regex("")
+    private val regexCache = ConcurrentHashMap<String, Regex>()
 
     private fun getRegex(pattern: String): Regex? {
-        return regexCache.getOrPut(pattern) {
-            try {
-                Regex(pattern)
-            } catch (e: Exception) {
-                null
-            }
+        val cached = regexCache[pattern]
+        if (cached != null) {
+            return if (cached === invalidSentinel) null else cached
         }
+        val compiled = try {
+            Regex(pattern)
+        } catch (e: Exception) {
+            invalidSentinel
+        }
+        regexCache.putIfAbsent(pattern, compiled)
+        return if (compiled === invalidSentinel) null else compiled
     }
 
     fun evaluate(rules: List<ForwardRule>, messageBody: String): List<ForwardRule> {

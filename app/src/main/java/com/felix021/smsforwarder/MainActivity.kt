@@ -1,0 +1,115 @@
+package com.felix021.smsforwarder
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.core.content.ContextCompat
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.felix021.smsforwarder.service.SmsForwarderService
+import com.felix021.smsforwarder.ui.navigation.AppNavigation
+import com.felix021.smsforwarder.ui.navigation.Routes
+
+class MainActivity : ComponentActivity() {
+
+    private val permissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        if (permissions.all { it.value }) {
+            startForwarderService()
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        requestPermissions()
+
+        setContent {
+            MaterialTheme {
+                val navController = rememberNavController()
+                val currentBackStack by navController.currentBackStackEntryAsState()
+                val currentRoute = currentBackStack?.destination?.route ?: Routes.LOG
+
+                Scaffold(
+                    bottomBar = {
+                        NavigationBar {
+                            NavigationBarItem(
+                                selected = currentRoute == Routes.LOG,
+                                onClick = {
+                                    navController.navigate(Routes.LOG) {
+                                        popUpTo(Routes.LOG) { inclusive = true }
+                                    }
+                                },
+                                icon = { Icon(Icons.Default.Email, contentDescription = "Log") },
+                                label = { Text("Log") }
+                            )
+                            NavigationBarItem(
+                                selected = currentRoute == Routes.RULES,
+                                onClick = {
+                                    navController.navigate(Routes.RULES) {
+                                        popUpTo(Routes.LOG)
+                                    }
+                                },
+                                icon = { Icon(Icons.Default.List, contentDescription = "Rules") },
+                                label = { Text("Rules") }
+                            )
+                            NavigationBarItem(
+                                selected = currentRoute == Routes.SETTINGS,
+                                onClick = {
+                                    navController.navigate(Routes.SETTINGS) {
+                                        popUpTo(Routes.LOG)
+                                    }
+                                },
+                                icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
+                                label = { Text("Settings") }
+                            )
+                        }
+                    }
+                ) { paddingValues ->
+                    AppNavigation(
+                        navController = navController,
+                        modifier = Modifier.padding(paddingValues)
+                    )
+                }
+            }
+        }
+    }
+
+    private fun requestPermissions() {
+        val permissions = mutableListOf(Manifest.permission.RECEIVE_SMS)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+
+        val needed = permissions.filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
+
+        if (needed.isEmpty()) {
+            startForwarderService()
+        } else {
+            permissionLauncher.launch(needed.toTypedArray())
+        }
+    }
+
+    private fun startForwarderService() {
+        SmsForwarderService.start(this)
+    }
+}

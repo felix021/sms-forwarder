@@ -1,7 +1,6 @@
 package com.felix021.smsforwarder.ui.settings
 
 import android.app.Application
-import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.felix021.smsforwarder.SmsForwarderApp
@@ -32,9 +31,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun checkServiceRunning() {
-        val manager = getApplication<Application>().getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
-        _isServiceRunning.value = manager.getRunningServices(Int.MAX_VALUE)
-            .any { it.service.className == "com.felix021.smsforwarder.service.SmsForwarderService" }
+        _isServiceRunning.value = SmsForwarderService.isRunning
     }
 
     fun toggleService() {

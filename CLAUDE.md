@@ -52,7 +52,7 @@ app/src/main/java/com/felix021/smsforwarder/
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-If building from China, uncomment and configure proxy settings in `gradle.properties` for network access from China.
+If building from China, uncomment and configure proxy settings in `gradle.properties`.
 
 ## Key Architecture Decisions
 

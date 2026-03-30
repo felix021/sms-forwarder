@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel = viewModel()) {
+fun SettingsScreen(viewModel: SettingsViewModel = viewModel(), onNavigateToInstructions: () -> Unit = {}) {
     val remoteUrl by viewModel.remoteUrl.collectAsState()
     val syncStatus by viewModel.syncStatus.collectAsState()
     val pendingRules by viewModel.pendingRules.collectAsState()
@@ -133,6 +133,14 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel()) {
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
+        }
+
+        // Instructions button
+        OutlinedButton(
+            onClick = onNavigateToInstructions,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("使用说明")
         }
     }
 

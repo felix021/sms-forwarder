@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -82,6 +83,16 @@ class MainActivity : ComponentActivity() {
                                 },
                                 icon = { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings)) },
                                 label = { Text(stringResource(R.string.nav_settings)) }
+                            )
+                            NavigationBarItem(
+                                selected = currentRoute == Routes.DOC,
+                                onClick = {
+                                    navController.navigate(Routes.DOC) {
+                                        popUpTo(Routes.LOG)
+                                    }
+                                },
+                                icon = { Icon(Icons.Default.Info, contentDescription = stringResource(R.string.nav_doc)) },
+                                label = { Text(stringResource(R.string.nav_doc)) }
                             )
                         }
                     }

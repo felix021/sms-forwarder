@@ -29,6 +29,7 @@ data class RuleTestResult(
     val id: Int,
     val rule: ForwardRule,
     val matched: Boolean,
+    val isFirstMatch: Boolean = false,
     val pushState: PushState = PushState.IDLE,
     val errorMessage: String? = null
 )
@@ -117,9 +118,12 @@ class TestViewModel(application: Application) : AndroidViewModel(application) {
         val allEnabledRules = config.rules.filter { it.enabled }
         val matchedRules = app.ruleEngine.evaluate(allEnabledRules, _body.value)
         val matchedNames = matchedRules.map { it.name }.toSet()
+        val firstMatch = matchedRules.firstOrNull()?.name
 
         _testResults.value = allEnabledRules.map { rule ->
-            RuleTestResult(id = nextResultId++, rule = rule, matched = rule.name in matchedNames)
+            val matched = rule.name in matchedNames
+            val isFirst = rule.name == firstMatch
+            RuleTestResult(id = nextResultId++, rule = rule, matched = matched, isFirstMatch = isFirst)
         }
     }
 

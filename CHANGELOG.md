@@ -1,5 +1,17 @@
 # SMS Forwarder — Changelog
 
+## v1.4 (versionCode 5) — 2026-03-30
+
+### New Features
+- **Doc tab** — new 4th navigation tab merging battery optimization guide, SMS protection instructions, Feishu bot setup, and FAQ into a single "Doc" (文档) screen. Removed redundant content from Settings.
+- **First-match rule** — SMS forwarding now stops after the first matching rule. Test screen shows "Will forward (first match)" vs. "Matched (skipped)" for clarity.
+- **Export config** — new button on Rules screen generates YAML config and opens Android share sheet for copy/save/share.
+
+### Improvements
+- CLAUDE.md now documents the version bump workflow for each iteration.
+
+---
+
 ## v1.3 (versionCode 4) — 2026-03-30
 
 ### New Features

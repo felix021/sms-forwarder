@@ -237,8 +237,16 @@ private fun TestResultItem(result: RuleTestResult, onPush: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(result.rule.name, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    if (result.matched) stringResource(R.string.test_matched) else stringResource(R.string.test_no_match),
-                    color = if (result.matched) matchedTextColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                    when {
+                        result.isFirstMatch -> stringResource(R.string.test_will_forward)
+                        result.matched -> stringResource(R.string.test_matched_skipped)
+                        else -> stringResource(R.string.test_no_match)
+                    },
+                    color = when {
+                        result.isFirstMatch -> matchedTextColor
+                        result.matched -> MaterialTheme.colorScheme.tertiary
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                     style = MaterialTheme.typography.bodySmall
                 )
                 if (result.pushState == PushState.FAILED && result.errorMessage != null) {
@@ -256,7 +264,7 @@ private fun TestResultItem(result: RuleTestResult, onPush: () -> Unit) {
                     )
                 }
             }
-            if (result.matched) {
+            if (result.isFirstMatch) {
                 TextButton(
                     onClick = onPush,
                     enabled = result.pushState != PushState.PUSHING

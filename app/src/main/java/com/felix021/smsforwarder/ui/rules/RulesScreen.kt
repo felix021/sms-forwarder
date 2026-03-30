@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.FloatingActionButton
@@ -38,7 +39,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.felix021.smsforwarder.model.ForwardRule
 
 @Composable
-fun RulesScreen(viewModel: RulesViewModel = viewModel(), onNavigateToTest: () -> Unit = {}) {
+fun RulesScreen(viewModel: RulesViewModel = viewModel(), onNavigateToTest: () -> Unit = {}, onExportConfig: () -> Unit = {}) {
     val rules by viewModel.rules.collectAsState()
     var showDialog by remember { mutableStateOf(false) }
     var editIndex by remember { mutableStateOf<Int?>(null) }
@@ -51,6 +52,9 @@ fun RulesScreen(viewModel: RulesViewModel = viewModel(), onNavigateToTest: () ->
             ) {
                 FloatingActionButton(onClick = onNavigateToTest) {
                     Icon(Icons.Default.PlayArrow, contentDescription = stringResource(R.string.rules_test))
+                }
+                FloatingActionButton(onClick = onExportConfig) {
+                    Icon(Icons.Default.Share, contentDescription = stringResource(R.string.rules_export))
                 }
                 FloatingActionButton(onClick = {
                     editIndex = null

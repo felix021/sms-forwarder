@@ -34,7 +34,8 @@ app/src/main/java/com/felix021/smsforwarder/
     ├── navigation/             — AppNavigation (routes)
     ├── log/                    — LogScreen + LogViewModel
     ├── rules/                  — RulesScreen + RulesViewModel
-    ├── settings/               — SettingsScreen + SettingsViewModel + InstructionsScreen
+    ├── settings/               — SettingsScreen + SettingsViewModel
+    ├── doc/                    — DocScreen (instructions, battery, SMS protection)
     └── test/                   — TestScreen + TestViewModel
 ```
 
@@ -93,3 +94,11 @@ Run: `./gradlew :app:testDebugUnitTest`
 ## Distribution
 
 Sideloaded APK only. Not published to Play Store (`RECEIVE_SMS` permission requires Play Store review for distribution).
+
+## Development Workflow
+
+For each round of iteration:
+1. Bump `versionCode` and `versionName` in `app/build.gradle.kts`
+2. Update `CHANGELOG.md` with new version entry
+3. Update `CLAUDE.md` if architecture or conventions changed
+4. Build and verify: `./gradlew assembleDebug`

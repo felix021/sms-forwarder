@@ -1,9 +1,11 @@
 package com.felix021.smsforwarder.ui.settings
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.felix021.smsforwarder.SmsForwarderApp
+import com.felix021.smsforwarder.service.SmsForwarderService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,9 +22,30 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private val _syncStatus = MutableStateFlow("")
     val syncStatus: StateFlow<String> = _syncStatus.asStateFlow()
 
+    private val _isServiceRunning = MutableStateFlow(false)
+    val isServiceRunning: StateFlow<Boolean> = _isServiceRunning.asStateFlow()
+
     init {
         val config = configManager.load()
         _remoteUrl.value = config.remoteConfigUrl
+        checkServiceRunning()
+    }
+
+    fun checkServiceRunning() {
+        val manager = getApplication<Application>().getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        _isServiceRunning.value = manager.getRunningServices(Int.MAX_VALUE)
+            .any { it.service.className == "com.felix021.smsforwarder.service.SmsForwarderService" }
+    }
+
+    fun toggleService() {
+        val context = getApplication<Application>()
+        if (_isServiceRunning.value) {
+            SmsForwarderService.stop(context)
+            _isServiceRunning.value = false
+        } else {
+            SmsForwarderService.start(context)
+            _isServiceRunning.value = true
+        }
     }
 
     fun updateRemoteUrl(url: String) {

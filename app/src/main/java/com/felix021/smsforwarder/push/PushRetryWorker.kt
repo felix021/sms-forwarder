@@ -7,6 +7,7 @@ import androidx.work.Data
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.felix021.smsforwarder.SmsForwarderApp
 import com.felix021.smsforwarder.db.AppDatabase
 import com.felix021.smsforwarder.model.PushStatus
 import java.util.concurrent.TimeUnit
@@ -25,7 +26,7 @@ class PushRetryWorker(
         val timestamp = inputData.getLong(KEY_TIMESTAMP, System.currentTimeMillis())
 
         val dao = AppDatabase.getInstance(applicationContext).smsLogDao()
-        val pusher = FeishuPusher()
+        val pusher = FeishuPusher(SmsForwarderApp.instance.httpClient)
 
         val result = pusher.push(webhookUrl, sender, body, ruleName, timestamp)
 

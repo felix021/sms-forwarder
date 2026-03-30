@@ -9,9 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.util.concurrent.TimeUnit
 
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
     private val configManager = SmsForwarderApp.instance.configManager
@@ -21,11 +19,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     private val _syncStatus = MutableStateFlow("")
     val syncStatus: StateFlow<String> = _syncStatus.asStateFlow()
-
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(10, TimeUnit.SECONDS)
-        .readTimeout(10, TimeUnit.SECONDS)
-        .build()
 
     init {
         val config = configManager.load()
@@ -49,7 +42,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val request = Request.Builder().url(url).build()
-                val response = client.newCall(request).execute()
+                val response = SmsForwarderApp.instance.httpClient.newCall(request).execute()
                 val body = response.body?.string() ?: ""
                 if (response.isSuccessful) {
                     val remoteConfig = configManager.parseYaml(body)

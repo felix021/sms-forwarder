@@ -30,38 +30,43 @@ class SmsReceiver : BroadcastReceiver() {
 
         if (matchedRules.isEmpty()) return
 
+        val pendingResult = goAsync()
         val dao = app.database.smsLogDao()
-        val pusher = FeishuPusher()
+        val pusher = FeishuPusher(app.httpClient)
         val timestamp = System.currentTimeMillis()
 
         CoroutineScope(Dispatchers.IO).launch {
-            for (rule in matchedRules) {
-                val logEntry = SmsLogEntry(
-                    sender = sender,
-                    body = body,
-                    matchedRule = rule.name,
-                    webhookUrl = rule.webhook,
-                    status = PushStatus.PENDING,
-                    timestamp = timestamp
-                )
-                val logId = dao.insert(logEntry)
-
-                val result = pusher.push(rule.webhook, sender, body, rule.name, timestamp)
-                if (result.isSuccess) {
-                    dao.updateStatus(logId, PushStatus.SUCCESS)
-                } else {
-                    PushRetryWorker.enqueue(
-                        context = context,
-                        logId = logId,
-                        webhookUrl = rule.webhook,
+            try {
+                for (rule in matchedRules) {
+                    val logEntry = SmsLogEntry(
                         sender = sender,
                         body = body,
-                        ruleName = rule.name,
+                        matchedRule = rule.name,
+                        webhookUrl = rule.webhook,
+                        status = PushStatus.PENDING,
                         timestamp = timestamp
                     )
+                    val logId = dao.insert(logEntry)
+
+                    val result = pusher.push(rule.webhook, sender, body, rule.name, timestamp)
+                    if (result.isSuccess) {
+                        dao.updateStatus(logId, PushStatus.SUCCESS)
+                    } else {
+                        PushRetryWorker.enqueue(
+                            context = context,
+                            logId = logId,
+                            webhookUrl = rule.webhook,
+                            sender = sender,
+                            body = body,
+                            ruleName = rule.name,
+                            timestamp = timestamp
+                        )
+                    }
                 }
+                dao.pruneOldEntries()
+            } finally {
+                pendingResult.finish()
             }
-            dao.pruneOldEntries()
         }
     }
 }

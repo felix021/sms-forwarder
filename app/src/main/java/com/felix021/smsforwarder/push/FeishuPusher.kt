@@ -9,15 +9,7 @@ import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.concurrent.TimeUnit
-
-class FeishuPusher {
-
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(10, TimeUnit.SECONDS)
-        .writeTimeout(10, TimeUnit.SECONDS)
-        .readTimeout(10, TimeUnit.SECONDS)
-        .build()
+class FeishuPusher(private val client: OkHttpClient) {
 
     fun push(webhookUrl: String, sender: String, body: String, ruleName: String, timestamp: Long): Result<String> {
         val json = buildCardJson(sender, body, ruleName, timestamp)

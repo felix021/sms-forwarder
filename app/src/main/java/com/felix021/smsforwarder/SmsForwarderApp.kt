@@ -8,6 +8,8 @@ import com.felix021.smsforwarder.config.ConfigManager
 import com.felix021.smsforwarder.db.AppDatabase
 import com.felix021.smsforwarder.engine.RuleEngine
 import java.io.File
+import java.util.concurrent.TimeUnit
+import okhttp3.OkHttpClient
 
 class SmsForwarderApp : Application() {
 
@@ -16,6 +18,11 @@ class SmsForwarderApp : Application() {
     lateinit var database: AppDatabase
         private set
     val ruleEngine = RuleEngine()
+    val httpClient: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .writeTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.SECONDS)
+        .build()
 
     override fun onCreate() {
         super.onCreate()

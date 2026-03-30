@@ -16,7 +16,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -45,19 +44,18 @@ fun RulesScreen(viewModel: RulesViewModel = viewModel(), onNavigateToTest: () ->
 
     Scaffold(
         floatingActionButton = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalAlignment = Alignment.End
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                SmallFloatingActionButton(onClick = {
+                FloatingActionButton(onClick = onNavigateToTest) {
+                    Icon(Icons.Default.PlayArrow, contentDescription = "Test Rules")
+                }
+                FloatingActionButton(onClick = {
                     editIndex = null
                     editRule = ForwardRule()
                     showDialog = true
                 }) {
                     Icon(Icons.Default.Add, contentDescription = "Add Rule")
-                }
-                FloatingActionButton(onClick = onNavigateToTest) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = "Test Rules")
                 }
             }
         }

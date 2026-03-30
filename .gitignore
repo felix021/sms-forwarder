@@ -7,7 +7,6 @@
 /captures
 .externalNativeBuild/
 .cxx/
-/docs/
 .kotlin/
 config.yaml
 *.swp

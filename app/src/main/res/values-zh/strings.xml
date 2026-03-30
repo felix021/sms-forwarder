@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App -->
+    <string name="app_name">短信转发</string>
+
+    <!-- Notification -->
+    <string name="notification_channel_name">短信转发服务</string>
+    <string name="notification_channel_description">保持短信转发服务运行</string>
+    <string name="service_notification_title">短信转发</string>
+    <string name="service_notification_text">正在监听短信</string>
+
+    <!-- Navigation -->
+    <string name="nav_log">日志</string>
+    <string name="nav_rules">规则</string>
+    <string name="nav_settings">设置</string>
+
+    <!-- Log Screen -->
+    <string name="log_empty">暂无转发记录</string>
+    <string name="log_rule_prefix">规则：%s</string>
+
+    <!-- Rules Screen -->
+    <string name="rules_no_rules">暂无规则</string>
+    <string name="rules_tap_add">点击 + 添加规则</string>
+    <string name="rules_test">测试规则</string>
+    <string name="rules_add">添加规则</string>
+    <string name="rules_edit">编辑规则</string>
+    <string name="rules_delete">删除</string>
+    <string name="rules_pattern_count">%d 个匹配模式</string>
+    <string name="rules_name_label">规则名称</string>
+    <string name="rules_patterns_label">匹配模式（每行一个）</string>
+    <string name="rules_webhook_label">Webhook 地址</string>
+    <string name="rules_save">保存</string>
+    <string name="rules_cancel">取消</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">设置</string>
+    <string name="settings_service_title">转发服务</string>
+    <string name="settings_service_running">运行中</string>
+    <string name="settings_service_stopped">已停止</string>
+    <string name="settings_remote_config">远程配置</string>
+    <string name="settings_remote_url_label">远程配置 URL</string>
+    <string name="settings_sync_now">立即同步</string>
+    <string name="settings_battery_title">电池优化</string>
+    <string name="settings_battery_desc">关闭电池优化以保持转发服务稳定运行。</string>
+    <string name="settings_battery_button">打开电池设置</string>
+    <string name="settings_sms_protection_title">短信验证码保护</string>
+    <string name="settings_sms_protection_desc">如果收不到验证码短信，请关闭系统的验证码安全保护功能：\n\n打开「短信」App → 设置 → 智能信息服务 → 关闭「验证码安全保护」</string>
+    <string name="settings_instructions">使用说明</string>
+    <string name="settings_sync_confirm_title">确认同步</string>
+    <string name="settings_sync_confirm_desc">远程配置中的 %d 条规则将替换当前规则：</string>
+    <string name="settings_sync_confirm_patterns">匹配模式：%s</string>
+    <string name="settings_sync_confirm_webhook">Webhook：%s</string>
+    <string name="settings_sync_apply">应用</string>
+
+    <!-- Test Screen -->
+    <string name="test_title">测试规则</string>
+    <string name="test_sender_label">发送者</string>
+    <string name="test_body_label">短信内容</string>
+    <string name="test_pick_inbox">从收件箱选择</string>
+    <string name="test_hide_inbox">隐藏收件箱</string>
+    <string name="test_button">测试</string>
+    <string name="test_results">测试结果</string>
+    <string name="test_matched">已匹配</string>
+    <string name="test_no_match">未匹配</string>
+    <string name="test_push">推送</string>
+    <string name="test_pushing">推送中…</string>
+    <string name="test_pushed">已推送</string>
+    <string name="test_retry">重试</string>
+    <string name="test_pushed_ok">推送成功</string>
+
+    <!-- Common -->
+    <string name="back">返回</string>
+
+    <!-- Instructions Screen -->
+    <string name="instructions_title">使用说明</string>
+    <string name="instructions_feishu_title">一、创建飞书自定义机器人</string>
+    <string name="instructions_feishu_body">1. 打开飞书，进入需要接收通知的群聊\n2. 点击右上角「…」→「设置」→「群机器人」\n3. 点击「添加机器人」→ 选择「自定义机器人」\n4. 设置机器人名称（如：短信转发）\n5. 复制 Webhook 地址（格式如：https://open.feishu.cn/open-apis/bot/v2/hook/xxx）\n6. 点击「完成」</string>
+    <string name="instructions_rules_title">二、配置转发规则</string>
+    <string name="instructions_rules_body">1. 在「规则」页面点击右下角「+」添加规则\n2. 填写规则名称（如：验证码）\n3. 填写匹配模式（正则表达式，每行一个）：\n   • 匹配验证码：验证码|校验码|verification\n   • 匹配特定发送者的内容：税务局.*验证码\n   • 匹配所有短信：.*\n4. 粘贴飞书机器人的 Webhook 地址\n5. 点击「保存」</string>
+    <string name="instructions_test_title">三、测试规则</string>
+    <string name="instructions_test_body">1. 在「规则」页面点击左下角「▶」进入测试\n2. 手动输入发送者和短信内容，或点击「从收件箱选择」\n3. 点击「测试」查看哪些规则匹配\n4. 匹配的规则会显示「推送」按钮，点击可实际推送到飞书验证</string>
+    <string name="instructions_remote_title">四、远程配置（可选）</string>
+    <string name="instructions_remote_body">支持从远程 URL 同步规则配置：\n\n1. 在「设置」页面填写远程配置 URL\n2. 点击「立即同步」获取配置\n3. 确认规则内容后点击「应用」\n\n远程配置格式（YAML）：\nrules:\n  - name: \"验证码\"\n    patterns:\n      - \"验证码|校验码\"\n    webhook: \"https://open.feishu.cn/…\"\n    enabled: true</string>
+    <string name="instructions_faq_title">五、常见问题</string>
+    <string name="instructions_faq_body">收不到验证码短信？\n→ 打开「短信」App → 设置 → 智能信息服务 → 关闭「验证码安全保护」\n\nApp 被系统杀死？\n→ 在「设置」中点击「打开电池设置」关闭电池优化\n\n推送失败？\n→ 检查 Webhook 地址是否正确\n→ 检查网络连接\n→ 在「日志」页面查看错误信息</string>
+</resources>

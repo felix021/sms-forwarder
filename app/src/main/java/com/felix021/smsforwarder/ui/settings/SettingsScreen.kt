@@ -32,7 +32,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.felix021.smsforwarder.R
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
@@ -50,7 +52,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel(), onNavigateToInstr
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Settings", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium)
 
         // Service status card
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -62,9 +64,9 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel(), onNavigateToInstr
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("Forwarding Service", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.settings_service_title), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        text = if (isServiceRunning) "Running" else "Stopped",
+                        text = if (isServiceRunning) stringResource(R.string.settings_service_running) else stringResource(R.string.settings_service_stopped),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isServiceRunning) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -78,12 +80,12 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel(), onNavigateToInstr
 
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("Remote Config", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.settings_remote_config), style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = remoteUrl,
                     onValueChange = { viewModel.updateRemoteUrl(it) },
-                    label = { Text("Remote Config URL") },
+                    label = { Text(stringResource(R.string.settings_remote_url_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -92,7 +94,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel(), onNavigateToInstr
                     onClick = { viewModel.fetchRemoteConfig() },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Sync Now")
+                    Text(stringResource(R.string.settings_sync_now))
                 }
                 if (syncStatus.isNotEmpty()) {
                     Text(
@@ -106,10 +108,10 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel(), onNavigateToInstr
 
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("Battery Optimization", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.settings_battery_title), style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Disable battery optimization to keep the service running reliably.",
+                    text = stringResource(R.string.settings_battery_desc),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -117,7 +119,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel(), onNavigateToInstr
                     onClick = { openBatteryOptimizationSettings(context) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Open Battery Settings")
+                    Text(stringResource(R.string.settings_battery_button))
                 }
             }
         }
@@ -125,11 +127,10 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel(), onNavigateToInstr
         // SMS verification code protection instruction
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("短信验证码保护", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.settings_sms_protection_title), style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "如果收不到验证码短信，请关闭系统的验证码安全保护功能：\n\n" +
-                        "打开「短信」App → 设置 → 智能信息服务 → 关闭「验证码安全保护」",
+                    text = stringResource(R.string.settings_sms_protection_desc),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -140,7 +141,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel(), onNavigateToInstr
             onClick = onNavigateToInstructions,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("使用说明")
+            Text(stringResource(R.string.settings_instructions))
         }
     }
 
@@ -148,11 +149,11 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel(), onNavigateToInstr
     if (pendingRules != null) {
         AlertDialog(
             onDismissRequest = { viewModel.cancelSync() },
-            title = { Text("Confirm Sync") },
+            title = { Text(stringResource(R.string.settings_sync_confirm_title)) },
             text = {
                 Column {
                     Text(
-                        "${pendingRules!!.size} rule(s) from remote config will replace current rules:",
+                        stringResource(R.string.settings_sync_confirm_desc, pendingRules!!.size),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -168,12 +169,12 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel(), onNavigateToInstr
                             Column(modifier = Modifier.padding(8.dp)) {
                                 Text(rule.name, style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    "Patterns: ${rule.patterns.joinToString(", ")}",
+                                    stringResource(R.string.settings_sync_confirm_patterns, rule.patterns.joinToString(", ")),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    "Webhook: ${rule.webhook.take(50)}${if (rule.webhook.length > 50) "..." else ""}",
+                                    stringResource(R.string.settings_sync_confirm_webhook, "${rule.webhook.take(50)}${if (rule.webhook.length > 50) "..." else ""}"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -184,12 +185,12 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel(), onNavigateToInstr
             },
             confirmButton = {
                 TextButton(onClick = { viewModel.confirmSync() }) {
-                    Text("Apply")
+                    Text(stringResource(R.string.settings_sync_apply))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.cancelSync() }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.rules_cancel))
                 }
             }
         )

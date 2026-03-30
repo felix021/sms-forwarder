@@ -16,6 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.stringResource
+import com.felix021.smsforwarder.R
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,7 +39,7 @@ fun LogScreen(viewModel: LogViewModel = viewModel()) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text("No forwarded messages yet", style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.log_empty), style = MaterialTheme.typography.bodyLarge)
         }
     } else {
         LazyColumn(
@@ -98,7 +100,7 @@ private fun LogItem(entry: SmsLogEntry) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Rule: ${entry.matchedRule}",
+                    text = stringResource(R.string.log_rule_prefix, entry.matchedRule),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

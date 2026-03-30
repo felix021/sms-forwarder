@@ -1,8 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- App -->
     <string name="app_name">SMS Forwarder</string>
+
+    <!-- Notification -->
     <string name="notification_channel_name">SMS Forwarder Service</string>
     <string name="notification_channel_description">Keeps SMS forwarding active</string>
     <string name="service_notification_title">SMS Forwarder</string>
     <string name="service_notification_text">Monitoring incoming SMS</string>
+
+    <!-- Navigation -->
+    <string name="nav_log">Log</string>
+    <string name="nav_rules">Rules</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Log Screen -->
+    <string name="log_empty">No forwarded messages yet</string>
+    <string name="log_rule_prefix">Rule: %s</string>
+
+    <!-- Rules Screen -->
+    <string name="rules_no_rules">No rules configured</string>
+    <string name="rules_tap_add">Tap + to add a rule</string>
+    <string name="rules_test">Test Rules</string>
+    <string name="rules_add">Add Rule</string>
+    <string name="rules_edit">Edit Rule</string>
+    <string name="rules_delete">Delete</string>
+    <string name="rules_pattern_count">%d pattern(s)</string>
+    <string name="rules_name_label">Rule Name</string>
+    <string name="rules_patterns_label">Patterns (one per line)</string>
+    <string name="rules_webhook_label">Webhook URL</string>
+    <string name="rules_save">Save</string>
+    <string name="rules_cancel">Cancel</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_service_title">Forwarding Service</string>
+    <string name="settings_service_running">Running</string>
+    <string name="settings_service_stopped">Stopped</string>
+    <string name="settings_remote_config">Remote Config</string>
+    <string name="settings_remote_url_label">Remote Config URL</string>
+    <string name="settings_sync_now">Sync Now</string>
+    <string name="settings_battery_title">Battery Optimization</string>
+    <string name="settings_battery_desc">Disable battery optimization to keep the service running reliably.</string>
+    <string name="settings_battery_button">Open Battery Settings</string>
+    <string name="settings_sms_protection_title">SMS Verification Code Protection</string>
+    <string name="settings_sms_protection_desc">If you can\'t receive verification code SMS, disable the system\'s verification code protection:\n\nOpen SMS app → Settings → Smart Message Service → Disable \"Verification Code Protection\"</string>
+    <string name="settings_instructions">Instructions</string>
+    <string name="settings_sync_confirm_title">Confirm Sync</string>
+    <string name="settings_sync_confirm_desc">%d rule(s) from remote config will replace current rules:</string>
+    <string name="settings_sync_confirm_patterns">Patterns: %s</string>
+    <string name="settings_sync_confirm_webhook">Webhook: %s</string>
+    <string name="settings_sync_apply">Apply</string>
+
+    <!-- Test Screen -->
+    <string name="test_title">Test Rules</string>
+    <string name="test_sender_label">Sender</string>
+    <string name="test_body_label">Message Body</string>
+    <string name="test_pick_inbox">Pick from Inbox</string>
+    <string name="test_hide_inbox">Hide Inbox</string>
+    <string name="test_button">Test</string>
+    <string name="test_results">Results</string>
+    <string name="test_matched">Matched</string>
+    <string name="test_no_match">No match</string>
+    <string name="test_push">Push</string>
+    <string name="test_pushing">Pushing…</string>
+    <string name="test_pushed">Pushed!</string>
+    <string name="test_retry">Retry</string>
+    <string name="test_pushed_ok">Pushed successfully</string>
+
+    <!-- Common -->
+    <string name="back">Back</string>
+
+    <!-- Instructions Screen -->
+    <string name="instructions_title">Instructions</string>
+    <string name="instructions_feishu_title">1. Create Feishu Custom Bot</string>
+    <string name="instructions_feishu_body">1. Open Feishu, enter the group chat for notifications\n2. Tap \"…\" (top right) → Settings → Group Bots\n3. Tap \"Add Bot\" → select \"Custom Bot\"\n4. Set bot name (e.g. SMS Forwarder)\n5. Copy Webhook URL (format: https://open.feishu.cn/open-apis/bot/v2/hook/xxx)\n6. Tap \"Done\"</string>
+    <string name="instructions_rules_title">2. Configure Forwarding Rules</string>
+    <string name="instructions_rules_body">1. On the \"Rules\" tab, tap \"+\" to add a rule\n2. Enter rule name (e.g. Verification Codes)\n3. Enter patterns (regex, one per line):\n   • Match verification codes: 验证码|校验码|verification\n   • Match specific sender content: 税务局.*验证码\n   • Match all SMS: .*\n4. Paste the Feishu bot Webhook URL\n5. Tap \"Save\"</string>
+    <string name="instructions_test_title">3. Test Rules</string>
+    <string name="instructions_test_body">1. On the \"Rules\" tab, tap \"▶\" to open test\n2. Enter sender and message manually, or tap \"Pick from Inbox\"\n3. Tap \"Test\" to see which rules match\n4. Matched rules show a \"Push\" button — tap to verify push to Feishu</string>
+    <string name="instructions_remote_title">4. Remote Config (Optional)</string>
+    <string name="instructions_remote_body">Sync rules from a remote URL:\n\n1. In \"Settings\", enter the remote config URL\n2. Tap \"Sync Now\" to fetch\n3. Review rules and tap \"Apply\"\n\nRemote config format (YAML):\nrules:\n  - name: \"Verification Codes\"\n    patterns:\n      - \"验证码|校验码\"\n    webhook: \"https://open.feishu.cn/…\"\n    enabled: true</string>
+    <string name="instructions_faq_title">5. FAQ</string>
+    <string name="instructions_faq_body">Not receiving verification code SMS?\n→ Open SMS app → Settings → Smart Message Service → Disable \"Verification Code Protection\"\n\nApp killed by system?\n→ In Settings, tap \"Open Battery Settings\" to disable battery optimization\n\nPush failed?\n→ Check Webhook URL is correct\n→ Check network connection\n→ Check error messages in the \"Log\" tab</string>
 </resources>

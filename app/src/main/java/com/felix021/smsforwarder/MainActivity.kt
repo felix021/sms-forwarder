@@ -21,6 +21,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -59,8 +60,8 @@ class MainActivity : ComponentActivity() {
                                         popUpTo(Routes.LOG) { inclusive = true }
                                     }
                                 },
-                                icon = { Icon(Icons.Default.Email, contentDescription = "Log") },
-                                label = { Text("Log") }
+                                icon = { Icon(Icons.Default.Email, contentDescription = stringResource(R.string.nav_log)) },
+                                label = { Text(stringResource(R.string.nav_log)) }
                             )
                             NavigationBarItem(
                                 selected = currentRoute == Routes.RULES,
@@ -69,8 +70,8 @@ class MainActivity : ComponentActivity() {
                                         popUpTo(Routes.LOG)
                                     }
                                 },
-                                icon = { Icon(Icons.Default.List, contentDescription = "Rules") },
-                                label = { Text("Rules") }
+                                icon = { Icon(Icons.Default.List, contentDescription = stringResource(R.string.nav_rules)) },
+                                label = { Text(stringResource(R.string.nav_rules)) }
                             )
                             NavigationBarItem(
                                 selected = currentRoute == Routes.SETTINGS,
@@ -79,8 +80,8 @@ class MainActivity : ComponentActivity() {
                                         popUpTo(Routes.LOG)
                                     }
                                 },
-                                icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
-                                label = { Text("Settings") }
+                                icon = { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings)) },
+                                label = { Text(stringResource(R.string.nav_settings)) }
                             )
                         }
                     }

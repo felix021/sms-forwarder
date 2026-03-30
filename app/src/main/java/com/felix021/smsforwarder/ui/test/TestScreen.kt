@@ -40,8 +40,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.felix021.smsforwarder.R
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -75,10 +77,10 @@ fun TestScreen(viewModel: TestViewModel = viewModel(), onBack: () -> Unit = {}) 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Test Rules") },
+                title = { Text(stringResource(R.string.test_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 }
             )
@@ -97,7 +99,7 @@ fun TestScreen(viewModel: TestViewModel = viewModel(), onBack: () -> Unit = {}) 
                 OutlinedTextField(
                     value = sender,
                     onValueChange = { viewModel.updateSender(it) },
-                    label = { Text("Sender") },
+                    label = { Text(stringResource(R.string.test_sender_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -106,7 +108,7 @@ fun TestScreen(viewModel: TestViewModel = viewModel(), onBack: () -> Unit = {}) 
                 OutlinedTextField(
                     value = body,
                     onValueChange = { viewModel.updateBody(it) },
-                    label = { Text("Message Body") },
+                    label = { Text(stringResource(R.string.test_body_label)) },
                     minLines = 3,
                     maxLines = 5,
                     modifier = Modifier.fillMaxWidth()
@@ -130,14 +132,14 @@ fun TestScreen(viewModel: TestViewModel = viewModel(), onBack: () -> Unit = {}) 
                         },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text(if (showInbox) "Hide Inbox" else "Pick from Inbox")
+                        Text(if (showInbox) stringResource(R.string.test_hide_inbox) else stringResource(R.string.test_pick_inbox))
                     }
                     Button(
                         onClick = { viewModel.runTest() },
                         enabled = body.isNotBlank() && sender.isNotBlank(),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Test")
+                        Text(stringResource(R.string.test_button))
                     }
                 }
             }
@@ -168,7 +170,7 @@ fun TestScreen(viewModel: TestViewModel = viewModel(), onBack: () -> Unit = {}) 
             // Test results
             if (testResults.isNotEmpty()) {
                 item { HorizontalDivider() }
-                item { Text("Results", style = MaterialTheme.typography.titleMedium) }
+                item { Text(stringResource(R.string.test_results), style = MaterialTheme.typography.titleMedium) }
 
                 items(testResults, key = { it.id }) { result ->
                     TestResultItem(
@@ -235,7 +237,7 @@ private fun TestResultItem(result: RuleTestResult, onPush: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(result.rule.name, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    if (result.matched) "Matched" else "No match",
+                    if (result.matched) stringResource(R.string.test_matched) else stringResource(R.string.test_no_match),
                     color = if (result.matched) matchedTextColor else MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -248,7 +250,7 @@ private fun TestResultItem(result: RuleTestResult, onPush: () -> Unit) {
                 }
                 if (result.pushState == PushState.SUCCESS) {
                     Text(
-                        "Pushed successfully",
+                        stringResource(R.string.test_pushed_ok),
                         style = MaterialTheme.typography.labelSmall,
                         color = matchedTextColor
                     )
@@ -261,10 +263,10 @@ private fun TestResultItem(result: RuleTestResult, onPush: () -> Unit) {
                 ) {
                     Text(
                         when (result.pushState) {
-                            PushState.PUSHING -> "Pushing..."
-                            PushState.SUCCESS -> "Pushed!"
-                            PushState.IDLE -> "Push"
-                            PushState.FAILED -> "Retry"
+                            PushState.PUSHING -> stringResource(R.string.test_pushing)
+                            PushState.SUCCESS -> stringResource(R.string.test_pushed)
+                            PushState.IDLE -> stringResource(R.string.test_push)
+                            PushState.FAILED -> stringResource(R.string.test_retry)
                         }
                     )
                 }

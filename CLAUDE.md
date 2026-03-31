@@ -2,7 +2,9 @@
 
 ## What This Is
 
-An Android app that monitors incoming SMS, matches against configurable regex rules, and forwards matching messages to Feishu custom bot webhooks as rich card notifications. Personal-use sideloaded APK targeting OnePlus 15 / Android 16.
+An Android app that monitors incoming SMS, matches against configurable regex rules, and forwards matching messages to Feishu custom bot webhooks as rich card notifications. Personal-use sideloaded APK.
+
+**Device:** OnePlus 15 / Android 16 only. Not tested on other phones or ROMs. Keepalive strategies are tuned for OnePlus/ColorOS aggressive battery management.
 
 ## Tech Stack
 
@@ -28,7 +30,7 @@ app/src/main/java/com/felix021/smsforwarder/
 ├── engine/                     — RuleEngine (regex matching with cache), SmsProcessor (dedup-store-evaluate-push pipeline)
 ├── push/                       — FeishuPusher (card builder + HTTP), PushRetryWorker
 ├── db/                         — Room: AppDatabase, SmsLogDao, ReceivedSmsDao, Converters
-├── receiver/                   — SmsReceiver (SMS_RECEIVED), BootReceiver (BOOT_COMPLETED)
+├── receiver/                   — SmsReceiver (SMS_RECEIVED + SMS_DELIVER), BootReceiver (BOOT_COMPLETED + LOCKED_BOOT + USER_PRESENT)
 ├── service/                    — SmsForwarderService (foreground service), ServiceKeepAliveWorker (periodic keep-alive + catch-up scan)
 └── ui/
     ├── navigation/             — AppNavigation (routes)
@@ -64,6 +66,7 @@ If building from China, uncomment and configure proxy settings in `gradle.proper
 - **Regex cache** via `ConcurrentHashMap` in `RuleEngine` to avoid recompilation
 - **`synchronized(configManager)`** in `RulesViewModel` to prevent read-modify-write races on YAML config
 - **Room database version 2** with `fallbackToDestructiveMigration()` (acceptable for personal use)
+- **Multi-layer keepalive** — foreground service auto-starts from `Application.onCreate()`, `SmsReceiver.onReceive()`, `BootReceiver`, and `ServiceKeepAliveWorker`; receivers are `directBootAware` with max priority. See `docs/keepalive-tricks.md` for escalation path.
 
 ## i18n
 

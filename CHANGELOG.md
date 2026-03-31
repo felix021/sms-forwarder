@@ -1,5 +1,21 @@
 # SMS Forwarder — Changelog
 
+## v1.8 (versionCode 9) — 2026-03-31
+
+### Bug Fixes
+- **SMS not forwarded when UI is closed** — foreground service now auto-starts from `Application.onCreate()` and `SmsReceiver.onReceive()`, so the service self-heals whenever the process is alive (not just when UI opens or device boots).
+
+### Improvements
+- **Max intent-filter priority** (`2147483647`) on SMS and boot receivers — receive broadcasts before all other apps.
+- **`SMS_DELIVER` action** — second SMS broadcast channel for additional reliability.
+- **`directBootAware=true`** on receivers — work even before device unlock after reboot.
+- **`LOCKED_BOOT_COMPLETED` + `USER_PRESENT`** boot actions — service restarts earlier on boot and on screen unlock.
+- Added `docs/keepalive-tricks.md` documenting escalation path for more aggressive keepalive if needed.
+- Added README.md linking to CLAUDE.md for GitHub display.
+- Updated CLAUDE.md with device scope (OnePlus 15 only) and keepalive architecture notes.
+
+---
+
 ## v1.7 (versionCode 8) — 2026-03-31
 
 ### Bug Fixes

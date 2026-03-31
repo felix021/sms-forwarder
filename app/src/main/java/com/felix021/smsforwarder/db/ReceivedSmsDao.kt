@@ -15,4 +15,7 @@ interface ReceivedSmsDao {
 
     @Query("DELETE FROM received_sms WHERE id NOT IN (SELECT id FROM received_sms ORDER BY timestamp DESC LIMIT 100)")
     suspend fun pruneOld()
+
+    @Query("SELECT COUNT(*) FROM received_sms WHERE sender = :sender AND body = :body AND timestamp = :timestamp")
+    suspend fun countByKey(sender: String, body: String, timestamp: Long): Int
 }

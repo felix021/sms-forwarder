@@ -1,5 +1,13 @@
 # SMS Forwarder — Changelog
 
+## v1.5 (versionCode 6) — 2026-03-31
+
+### Bug Fixes
+- **Accurate SMS timestamps** — use SMS PDU timestamp (carrier SMSC time) instead of `System.currentTimeMillis()`, so timestamps are correct even when broadcast delivery is delayed by Doze mode.
+- **Deduplicate SMS broadcasts** — prevent duplicate entries when Android re-delivers `SMS_RECEIVED` broadcasts after Doze exit. Skips processing if same (sender, body, timestamp) already exists.
+
+---
+
 ## v1.4 (versionCode 5) — 2026-03-30
 
 ### New Features

@@ -27,12 +27,20 @@ class SmsReceiver : BroadcastReceiver() {
 
         val app = SmsForwarderApp.instance
         val pendingResult = goAsync()
-        val timestamp = System.currentTimeMillis()
+        // Use SMS PDU timestamp (actual send/receive time) instead of System.currentTimeMillis()
+        // This gives accurate timestamps even when broadcast delivery is delayed by Doze mode
+        val timestamp = messages.firstOrNull()?.timestampMillis ?: System.currentTimeMillis()
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                // Always log received SMS
+                // Deduplicate: skip if we already processed this exact SMS
+                // (Android may re-deliver SMS_RECEIVED broadcasts after Doze exit)
                 val receivedSmsDao = app.database.receivedSmsDao()
+                if (receivedSmsDao.countByKey(sender, body, timestamp) > 0) {
+                    return@launch
+                }
+
+                // Always log received SMS
                 receivedSmsDao.insert(ReceivedSms(sender = sender, body = body, timestamp = timestamp))
                 receivedSmsDao.pruneOld()
 

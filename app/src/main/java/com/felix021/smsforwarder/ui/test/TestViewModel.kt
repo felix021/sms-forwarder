@@ -84,7 +84,7 @@ class TestViewModel(application: Application) : AndroidViewModel(application) {
 
             // Also load from system SMS if permission granted (use content://sms for ALL categories)
             if (_hasReadSmsPermission.value) {
-                val existingKeys = messages.map { "${it.sender}|${it.body}|${it.timestamp}" }.toSet()
+                val existingKeys = messages.map { "${it.sender}|${it.body}" }.toSet()
                 val context = getApplication<Application>()
                 val cursor = context.contentResolver.query(
                     Uri.parse("content://sms"),
@@ -99,7 +99,7 @@ class TestViewModel(application: Application) : AndroidViewModel(application) {
                         val sender = it.getString(addrIdx) ?: ""
                         val body = it.getString(bodyIdx) ?: ""
                         val date = it.getLong(dateIdx)
-                        val key = "$sender|$body|$date"
+                        val key = "$sender|$body"
                         if (key !in existingKeys) {
                             messages.add(SmsMessage(id = id++, sender = sender, body = body, timestamp = date))
                         }

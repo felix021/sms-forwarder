@@ -13,8 +13,8 @@ android {
         applicationId = "com.felix021.smsforwarder"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 8
+        versionName = "1.7"
     }
 
     buildTypes {
@@ -34,6 +34,14 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    applicationVariants.all {
+        val variant = this
+        outputs.all {
+            val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+            output.outputFileName = "sms-forwarder-v${variant.versionName}-${variant.buildType.name}.apk"
+        }
     }
 }
 

@@ -25,11 +25,11 @@ app/src/main/java/com/felix021/smsforwarder/
 ├── MainActivity.kt             — Single activity, Compose host, permission requests
 ├── model/                      — Data classes: ForwardRule, SmsLogEntry, ReceivedSms
 ├── config/                     — AppConfig, ConfigManager (YAML read/write/parse)
-├── engine/                     — RuleEngine (regex matching with cache)
+├── engine/                     — RuleEngine (regex matching with cache), SmsProcessor (dedup-store-evaluate-push pipeline)
 ├── push/                       — FeishuPusher (card builder + HTTP), PushRetryWorker
 ├── db/                         — Room: AppDatabase, SmsLogDao, ReceivedSmsDao, Converters
 ├── receiver/                   — SmsReceiver (SMS_RECEIVED), BootReceiver (BOOT_COMPLETED)
-├── service/                    — SmsForwarderService (foreground service)
+├── service/                    — SmsForwarderService (foreground service), ServiceKeepAliveWorker (periodic keep-alive + catch-up scan)
 └── ui/
     ├── navigation/             — AppNavigation (routes)
     ├── log/                    — LogScreen + LogViewModel
@@ -49,7 +49,7 @@ app/src/main/java/com/felix021/smsforwarder/
 ./gradlew :app:testDebugUnitTest
 
 # APK output location
-app/build/outputs/apk/debug/app-debug.apk
+app/build/outputs/apk/debug/sms-forwarder-v{version}-debug.apk
 ```
 
 If building from China, uncomment and configure proxy settings in `gradle.properties`.
@@ -75,7 +75,7 @@ If building from China, uncomment and configure proxy settings in `gradle.proper
 ## Permissions
 
 - `RECEIVE_SMS` — core functionality, monitor incoming SMS
-- `READ_SMS` — test screen inbox picker
+- `READ_SMS` — test screen inbox picker + periodic catch-up scan for missed SMS
 - `INTERNET` — push to Feishu webhooks
 - `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_SPECIAL_USE` — keep service alive
 - `RECEIVE_BOOT_COMPLETED` — auto-start on boot

@@ -1,5 +1,31 @@
 # SMS Forwarder — Changelog
 
+## v1.7 (versionCode 8) — 2026-03-31
+
+### Bug Fixes
+- **Inbox picker dedup** — fixed duplicate SMS in "从收件箱选择" list caused by PDU timestamp vs system `date` mismatch. Dedup now uses sender+body only.
+- **SMS processing dedup** — replaced exact-timestamp dedup with ±5 min time-window match to handle both broadcast and catch-up scan paths using different timestamp sources.
+- **Battery optimization prompt** — now only shows once (persisted via SharedPreferences) instead of every app launch.
+- **Service restart crash** — wrapped foreground service restart in try-catch to handle `ForegroundServiceStartNotAllowedException` on Android 12+.
+
+### Improvements
+- Updated CLAUDE.md project structure, APK output path, and permission descriptions.
+
+---
+
+## v1.6 (versionCode 7) — 2026-03-31
+
+### New Features
+- **Catch-up SMS scan** — periodic WorkManager job (every ~15 min) scans system SMS inbox for messages missed due to Doze mode or killed service. Dedup prevents double-processing.
+- **Proactive battery optimization prompt** — automatically requests battery optimization exemption on app start instead of requiring manual action in Doc tab.
+- **Service keep-alive** — WorkManager periodically restarts the foreground service if killed by the OS.
+
+### Improvements
+- Extracted shared SMS processing logic into `SmsProcessor` for reuse between broadcast receiver and catch-up scanner.
+- `READ_SMS` permission now requested on startup (needed for catch-up scan).
+
+---
+
 ## v1.5 (versionCode 6) — 2026-03-31
 
 ### Bug Fixes

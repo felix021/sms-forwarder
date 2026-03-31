@@ -7,6 +7,7 @@ import android.os.Build
 import com.felix021.smsforwarder.config.ConfigManager
 import com.felix021.smsforwarder.db.AppDatabase
 import com.felix021.smsforwarder.engine.RuleEngine
+import com.felix021.smsforwarder.service.ServiceKeepAliveWorker
 import java.io.File
 import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
@@ -30,6 +31,7 @@ class SmsForwarderApp : Application() {
         configManager = ConfigManager(File(filesDir, "config.yaml"))
         database = AppDatabase.getInstance(this)
         createNotificationChannel()
+        ServiceKeepAliveWorker.schedule(this)
     }
 
     private fun createNotificationChannel() {

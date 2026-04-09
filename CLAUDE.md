@@ -30,8 +30,8 @@ app/src/main/java/com/felix021/smsforwarder/
 ├── engine/                     — RuleEngine (regex matching with cache), SmsProcessor (dedup-store-evaluate-push pipeline)
 ├── push/                       — FeishuPusher (card builder + HTTP), PushRetryWorker
 ├── db/                         — Room: AppDatabase, SmsLogDao, ReceivedSmsDao, Converters
-├── receiver/                   — SmsReceiver (SMS_RECEIVED + SMS_DELIVER), BootReceiver (BOOT_COMPLETED + LOCKED_BOOT + USER_PRESENT)
-├── service/                    — SmsForwarderService (foreground service), ServiceKeepAliveWorker (periodic keep-alive + catch-up scan)
+├── receiver/                   — SmsReceiver (SMS_RECEIVED + SMS_DELIVER), SmsNotificationListener (backup SMS via notification listener), BootReceiver (BOOT_COMPLETED + LOCKED_BOOT + USER_PRESENT)
+├── service/                    — SmsForwarderService (foreground service + silent audio + in-service catch-up), ServiceKeepAliveWorker (periodic keep-alive), CatchUpScanner (shared scan logic)
 └── ui/
     ├── navigation/             — AppNavigation (routes)
     ├── log/                    — LogScreen + LogViewModel
@@ -67,6 +67,9 @@ If building from China, uncomment and configure proxy settings in `gradle.proper
 - **`synchronized(configManager)`** in `RulesViewModel` to prevent read-modify-write races on YAML config
 - **Room database version 2** with `fallbackToDestructiveMigration()` (acceptable for personal use)
 - **Multi-layer keepalive** — foreground service auto-starts from `Application.onCreate()`, `SmsReceiver.onReceive()`, `BootReceiver`, and `ServiceKeepAliveWorker`; receivers are `directBootAware` with max priority. See `docs/keepalive-tricks.md` for escalation path.
+- **Time-aware aggressive keepalive** — silent audio MediaPlayer + 5-min in-service catch-up Handler during configurable work hours (default 10:00–21:00). `SmsForwarderService` reads `KeepaliveConfig` from `AppConfig` every minute to adjust behavior.
+- **NotificationListenerService** (`SmsNotificationListener`) — backup SMS detection via notification listener, auto-rebinds on disconnect. Requires user to grant notification access in system settings.
+- **Shared `CatchUpScanner`** — extracted from `ServiceKeepAliveWorker` for reuse in `SmsForwarderService`'s in-service Handler-based catch-up loop.
 
 ## i18n
 

@@ -11,18 +11,20 @@ If the current keepalive strategy proves insufficient on OnePlus 15 or other Chi
 - WorkManager periodic keep-alive + catch-up scan (15 min)
 - Battery optimization exemption prompt
 - Auto-start foreground service from `Application.onCreate()` and `SmsReceiver.onReceive()`
+- **Silent audio playback** — loops silent WAV via MediaPlayer during aggressive hours to prevent ColorOS process kill
+- **NotificationListenerService** — captures SMS notifications as fallback when broadcast is missed; auto-rebinds on disconnect
+- **In-service catch-up Handler** — 5-min scan during aggressive hours, 15-min off hours (supplements WorkManager 15-min fallback)
+- **Vendor auto-start whitelist** — detects OnePlus/OPPO and opens correct settings activity
+- **Time-aware scheduling** — configurable aggressive hours (default 10:00–21:00) to balance reliability vs battery
 
 ## Not Yet Implemented (Escalation Path)
 
 ### Medium Complexity
-- **NotificationListenerService** — capture SMS notifications as fallback when broadcast is missed; auto-rebind if disconnected
 - **OPPO/OnePlus-specific broadcast** — register `OppoSpeechAssist.SMS_RECEIVED` for additional delivery channel
 - **Back button -> Home** — override back press to minimize instead of exit, keeping the process alive
-- **Vendor auto-start whitelist UI** — detect `Build.MANUFACTURER` and open the correct vendor settings activity (Xiaomi `AutoStartManagementActivity`, OPPO `StartupAppListActivity`, etc.)
 
 ### High Complexity / Aggressive
 - **Cactus dual-process guard** — two processes watch each other and restart the dead one
-- **Silent music playback** — play silent audio every 10s to trick OS into thinking the app is actively used
 - **1-pixel invisible Activity** — keep app "in foreground" (Android P and below only)
 - **JobScheduler periodic work** — system-level scheduling that survives app kills
 - **Exclude from Recents** — reduce visibility to task killers

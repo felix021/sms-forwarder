@@ -1,5 +1,15 @@
 # SMS Forwarder — Changelog
 
+## v1.9 (versionCode 10) — 2026-04-09
+
+### Aggressive Keepalive
+
+- **Time-aware aggressive mode**: silent audio playback + 5-min catch-up scan during configurable work hours (default 10:00–21:00)
+- **NotificationListenerService**: backup SMS detection when broadcast is missed by OS
+- **OnePlus/OPPO auto-start**: deep link to vendor auto-start whitelist settings
+- **Keepalive settings UI**: configure aggressive hours, grant notification access, open auto-start settings
+- Extracted shared CatchUpScanner utility from ServiceKeepAliveWorker
+
 ## v1.8 (versionCode 9) — 2026-03-31
 
 ### Bug Fixes

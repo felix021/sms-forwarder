@@ -37,7 +37,8 @@ class ConfigManager(private val configFile: File) {
                     "aggressive_start" to config.keepalive.aggressiveStart,
                     "aggressive_end" to config.keepalive.aggressiveEnd
                 )
-            } else null
+            } else null,
+            "debug_log" to config.debugLog
         )
         configFile.writeText(yaml.dump(map))
     }
@@ -64,7 +65,8 @@ class ConfigManager(private val configFile: File) {
         return AppConfig(
             rules = rules,
             remoteConfigUrl = data["remote_config_url"] as? String ?: "",
-            keepalive = keepalive
+            keepalive = keepalive,
+            debugLog = data["debug_log"] as? Boolean ?: false
         )
     }
 }

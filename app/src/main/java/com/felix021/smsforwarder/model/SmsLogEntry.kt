@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 enum class PushStatus {
-    PENDING, SUCCESS, FAILED
+    PENDING, SUCCESS, FAILED, NO_MATCH
 }
 
 @Entity(tableName = "sms_log")
@@ -16,5 +16,6 @@ data class SmsLogEntry(
     val webhookUrl: String,
     val status: PushStatus = PushStatus.PENDING,
     val timestamp: Long = System.currentTimeMillis(),
+    val processedAt: Long = System.currentTimeMillis(),
     val errorMessage: String? = null
 )

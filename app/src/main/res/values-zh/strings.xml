@@ -99,4 +99,7 @@
     <string name="settings_keepalive_notification_not_granted">通知访问未授权 — 点击启用</string>
     <string name="settings_keepalive_autostart">自启动设置</string>
     <string name="settings_keepalive_autostart_desc">打开系统自启动设置，允许短信转发应用自动启动。</string>
+    <!-- 调试日志 -->
+    <string name="settings_debug_log_title">调试日志</string>
+    <string name="settings_debug_log_desc">记录所有收到的短信，包括未匹配任何规则的（在日志中显示为 NO_MATCH）。</string>
 </resources>

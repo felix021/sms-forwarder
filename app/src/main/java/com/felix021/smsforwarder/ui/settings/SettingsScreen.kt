@@ -43,6 +43,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel()) {
     val aggressiveStart by viewModel.aggressiveStart.collectAsState()
     val aggressiveEnd by viewModel.aggressiveEnd.collectAsState()
     val notificationAccessGranted by viewModel.notificationAccessGranted.collectAsState()
+    val debugLog by viewModel.debugLog.collectAsState()
 
     Column(
         modifier = Modifier
@@ -183,9 +184,31 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel()) {
                 }
             }
         }
-    }
 
-    // Sync confirmation dialog
+        // Debug log card
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_debug_log_title), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = stringResource(R.string.settings_debug_log_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = debugLog,
+                    onCheckedChange = { viewModel.toggleDebugLog(it) }
+                )
+            }
+        }
+    }
     if (pendingRules != null) {
         AlertDialog(
             onDismissRequest = { viewModel.cancelSync() },

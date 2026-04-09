@@ -61,8 +61,13 @@ private fun LogItem(entry: SmsLogEntry) {
         PushStatus.SUCCESS -> Color(0xFF4CAF50)
         PushStatus.FAILED -> Color(0xFFF44336)
         PushStatus.PENDING -> Color(0xFFFF9800)
+        PushStatus.NO_MATCH -> Color(0xFF9E9E9E)
     }
-    val dateStr = SimpleDateFormat("MM-dd HH:mm:ss", Locale.getDefault()).format(Date(entry.timestamp))
+    val timeFmt = SimpleDateFormat("MM-dd HH:mm:ss", Locale.getDefault())
+    val receivedStr = timeFmt.format(Date(entry.timestamp))
+    val processedStr = timeFmt.format(Date(entry.processedAt))
+    val delaySec = (entry.processedAt - entry.timestamp) / 1000
+    val timeDisplay = if (delaySec > 5) "$receivedStr → $processedStr (+${delaySec}s)" else receivedStr
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -100,12 +105,12 @@ private fun LogItem(entry: SmsLogEntry) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = stringResource(R.string.log_rule_prefix, entry.matchedRule),
+                    text = if (entry.matchedRule.isNotEmpty()) stringResource(R.string.log_rule_prefix, entry.matchedRule) else "",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = dateStr,
+                    text = timeDisplay,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

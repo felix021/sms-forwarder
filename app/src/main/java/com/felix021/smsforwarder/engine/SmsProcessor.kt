@@ -49,7 +49,8 @@ object SmsProcessor {
                 matchedRule = rule.name,
                 webhookUrl = rule.webhook,
                 status = PushStatus.PENDING,
-                timestamp = timestamp
+                timestamp = timestamp,
+                processedAt = System.currentTimeMillis()
             )
             val logId = dao.insert(logEntry)
 
@@ -68,6 +69,19 @@ object SmsProcessor {
                 )
             }
             dao.pruneOldEntries()
+        } else if (config.debugLog) {
+            // Debug mode: log unmatched SMS
+            app.database.smsLogDao().insert(
+                SmsLogEntry(
+                    sender = sender,
+                    body = body,
+                    matchedRule = "",
+                    webhookUrl = "",
+                    status = PushStatus.NO_MATCH,
+                    timestamp = timestamp,
+                    processedAt = System.currentTimeMillis()
+                )
+            )
         }
 
         return true

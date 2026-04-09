@@ -99,4 +99,8 @@
     <string name="settings_keepalive_notification_not_granted">Notification access not granted — tap to enable</string>
     <string name="settings_keepalive_autostart">Auto-start Settings</string>
     <string name="settings_keepalive_autostart_desc">Open system auto-start settings to allow SMS Forwarder to start automatically.</string>
+
+    <!-- Debug Log -->
+    <string name="settings_debug_log_title">Debug Log</string>
+    <string name="settings_debug_log_desc">Log all received SMS including those that don\'t match any rule (shown as NO_MATCH in log).</string>
 </resources>

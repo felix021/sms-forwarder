@@ -10,5 +10,6 @@ data class KeepaliveConfig(
 data class AppConfig(
     val rules: List<ForwardRule> = emptyList(),
     val remoteConfigUrl: String = "",
-    val keepalive: KeepaliveConfig? = null
+    val keepalive: KeepaliveConfig? = null,
+    val debugLog: Boolean = false
 )

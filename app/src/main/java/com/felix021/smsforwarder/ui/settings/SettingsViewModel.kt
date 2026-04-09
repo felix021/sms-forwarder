@@ -52,9 +52,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 Build.MANUFACTURER.equals("OPPO", ignoreCase = true) ||
                 Build.MANUFACTURER.equals("OPLUS", ignoreCase = true)
 
+    private val _debugLog = MutableStateFlow(false)
+    val debugLog: StateFlow<Boolean> = _debugLog.asStateFlow()
+
     init {
         val config = configManager.load()
         _remoteUrl.value = config.remoteConfigUrl
+        _debugLog.value = config.debugLog
         checkServiceRunning()
         val kaConfig = config.keepalive
         if (kaConfig != null) {
@@ -177,6 +181,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             getApplication<Application>().startActivity(fallback)
+        }
+    }
+
+    fun toggleDebugLog(enabled: Boolean) {
+        _debugLog.value = enabled
+        val config = configManager.load()
+        synchronized(configManager) {
+            configManager.save(config.copy(debugLog = enabled))
         }
     }
 

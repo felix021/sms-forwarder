@@ -11,6 +11,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import com.felix021.smsforwarder.model.ForwardRule
+import com.felix021.smsforwarder.config.KeepaliveConfig
+import com.felix021.smsforwarder.receiver.SmsNotificationListener
+import android.content.ComponentName
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import android.os.Build
 import okhttp3.Request
 
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
@@ -28,10 +35,34 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private val _isServiceRunning = MutableStateFlow(false)
     val isServiceRunning: StateFlow<Boolean> = _isServiceRunning.asStateFlow()
 
+    private val _aggressiveEnabled = MutableStateFlow(false)
+    val aggressiveEnabled: StateFlow<Boolean> = _aggressiveEnabled.asStateFlow()
+
+    private val _aggressiveStart = MutableStateFlow("10:00")
+    val aggressiveStart: StateFlow<String> = _aggressiveStart.asStateFlow()
+
+    private val _aggressiveEnd = MutableStateFlow("21:00")
+    val aggressiveEnd: StateFlow<String> = _aggressiveEnd.asStateFlow()
+
+    private val _notificationAccessGranted = MutableStateFlow(false)
+    val notificationAccessGranted: StateFlow<Boolean> = _notificationAccessGranted.asStateFlow()
+
+    val isOnePlusOrOppo: Boolean
+        get() = Build.MANUFACTURER.equals("OnePlus", ignoreCase = true) ||
+                Build.MANUFACTURER.equals("OPPO", ignoreCase = true) ||
+                Build.MANUFACTURER.equals("OPLUS", ignoreCase = true)
+
     init {
         val config = configManager.load()
         _remoteUrl.value = config.remoteConfigUrl
         checkServiceRunning()
+        val kaConfig = config.keepalive
+        if (kaConfig != null) {
+            _aggressiveEnabled.value = true
+            _aggressiveStart.value = kaConfig.aggressiveStart
+            _aggressiveEnd.value = kaConfig.aggressiveEnd
+        }
+        checkNotificationAccess()
     }
 
     fun checkServiceRunning() {
@@ -92,5 +123,73 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun cancelSync() {
         _pendingRules.value = null
         _syncStatus.value = ""
+    }
+
+    fun checkNotificationAccess() {
+        _notificationAccessGranted.value = SmsNotificationListener.isNotificationAccessEnabled(getApplication())
+    }
+
+    fun toggleAggressive(enabled: Boolean) {
+        _aggressiveEnabled.value = enabled
+        saveKeepaliveConfig()
+        // Restart service to apply changes immediately
+        if (SmsForwarderService.isRunning) {
+            val context = getApplication<Application>()
+            SmsForwarderService.stop(context)
+            SmsForwarderService.start(context)
+        }
+    }
+
+    fun updateAggressiveStart(time: String) {
+        _aggressiveStart.value = time
+        saveKeepaliveConfig()
+    }
+
+    fun updateAggressiveEnd(time: String) {
+        _aggressiveEnd.value = time
+        saveKeepaliveConfig()
+    }
+
+    fun openNotificationAccessSettings() {
+        val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        getApplication<Application>().startActivity(intent)
+    }
+
+    fun openAutoStartSettings() {
+        val intent = Intent().apply {
+            component = when {
+                Build.MANUFACTURER.equals("OnePlus", ignoreCase = true) ->
+                    ComponentName("com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity")
+                Build.MANUFACTURER.equals("OPPO", ignoreCase = true) ||
+                Build.MANUFACTURER.equals("OPLUS", ignoreCase = true) ->
+                    ComponentName("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity")
+                else -> return
+            }
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        try {
+            getApplication<Application>().startActivity(intent)
+        } catch (e: Exception) {
+            // Fallback: open generic app settings
+            val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.parse("package:${getApplication<Application>().packageName}")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            getApplication<Application>().startActivity(fallback)
+        }
+    }
+
+    private fun saveKeepaliveConfig() {
+        val config = configManager.load()
+        val kaConfig = if (_aggressiveEnabled.value) {
+            KeepaliveConfig(
+                aggressiveStart = _aggressiveStart.value,
+                aggressiveEnd = _aggressiveEnd.value
+            )
+        } else null
+        synchronized(configManager) {
+            configManager.save(config.copy(keepalive = kaConfig))
+        }
     }
 }

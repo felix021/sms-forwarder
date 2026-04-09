@@ -87,4 +87,16 @@
     <string name="instructions_remote_body">支持从远程 URL 同步规则配置：\n\n1. 在「设置」页面填写远程配置 URL\n2. 点击「立即同步」获取配置\n3. 确认规则内容后点击「应用」\n\n远程配置格式（YAML）：\nrules:\n  - name: \"验证码\"\n    patterns:\n      - \"验证码|校验码\"\n    webhook: \"https://open.feishu.cn/…\"\n    enabled: true</string>
     <string name="instructions_faq_title">五、常见问题</string>
     <string name="instructions_faq_body">收不到验证码短信？\n→ 打开「短信」App → 设置 → 智能信息服务 → 关闭「验证码安全保护」\n\nApp 被系统杀死？\n→ 在「设置」中点击「打开电池设置」关闭电池优化\n\n推送失败？\n→ 检查 Webhook 地址是否正确\n→ 检查网络连接\n→ 在「日志」页面查看错误信息</string>
+    <!-- 保活设置 -->
+    <string name="settings_keepalive_title">保活</string>
+    <string name="settings_keepalive_aggressive">增强模式</string>
+    <string name="settings_keepalive_aggressive_desc">在设定时间段内更积极地保持服务运行。会增加耗电量。</string>
+    <string name="settings_keepalive_start_label">开始时间</string>
+    <string name="settings_keepalive_end_label">结束时间</string>
+    <string name="settings_keepalive_notification_access">授权通知访问</string>
+    <string name="settings_keepalive_notification_access_desc">启用通知访问权限，在广播被系统拦截时作为备用短信检测方式。</string>
+    <string name="settings_keepalive_notification_granted">通知访问已授权</string>
+    <string name="settings_keepalive_notification_not_granted">通知访问未授权 — 点击启用</string>
+    <string name="settings_keepalive_autostart">自启动设置</string>
+    <string name="settings_keepalive_autostart_desc">打开系统自启动设置，允许短信转发应用自动启动。</string>
 </resources>

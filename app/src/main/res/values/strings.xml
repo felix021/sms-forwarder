@@ -87,4 +87,16 @@
     <string name="instructions_remote_body">Sync rules from a remote URL:\n\n1. In \"Settings\", enter the remote config URL\n2. Tap \"Sync Now\" to fetch\n3. Review rules and tap \"Apply\"\n\nRemote config format (YAML):\nrules:\n  - name: \"Verification Codes\"\n    patterns:\n      - \"验证码|校验码\"\n    webhook: \"https://open.feishu.cn/…\"\n    enabled: true</string>
     <string name="instructions_faq_title">5. FAQ</string>
     <string name="instructions_faq_body">Not receiving verification code SMS?\n→ Open SMS app → Settings → Smart Message Service → Disable \"Verification Code Protection\"\n\nApp killed by system?\n→ In Settings, tap \"Open Battery Settings\" to disable battery optimization\n\nPush failed?\n→ Check Webhook URL is correct\n→ Check network connection\n→ Check error messages in the \"Log\" tab</string>
+    <!-- Keepalive Settings -->
+    <string name="settings_keepalive_title">Keepalive</string>
+    <string name="settings_keepalive_aggressive">Aggressive Mode</string>
+    <string name="settings_keepalive_aggressive_desc">Keep service alive more aggressively during configured hours. Uses more battery.</string>
+    <string name="settings_keepalive_start_label">Start Time</string>
+    <string name="settings_keepalive_end_label">End Time</string>
+    <string name="settings_keepalive_notification_access">Grant Notification Access</string>
+    <string name="settings_keepalive_notification_access_desc">Enable notification access for backup SMS detection when broadcast is missed.</string>
+    <string name="settings_keepalive_notification_granted">Notification access granted</string>
+    <string name="settings_keepalive_notification_not_granted">Notification access not granted — tap to enable</string>
+    <string name="settings_keepalive_autostart">Auto-start Settings</string>
+    <string name="settings_keepalive_autostart_desc">Open system auto-start settings to allow SMS Forwarder to start automatically.</string>
 </resources>

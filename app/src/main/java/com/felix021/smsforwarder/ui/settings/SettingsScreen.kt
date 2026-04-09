@@ -15,6 +15,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -25,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.felix021.smsforwarder.R
@@ -36,6 +39,10 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel()) {
     val syncStatus by viewModel.syncStatus.collectAsState()
     val pendingRules by viewModel.pendingRules.collectAsState()
     val isServiceRunning by viewModel.isServiceRunning.collectAsState()
+    val aggressiveEnabled by viewModel.aggressiveEnabled.collectAsState()
+    val aggressiveStart by viewModel.aggressiveStart.collectAsState()
+    val aggressiveEnd by viewModel.aggressiveEnd.collectAsState()
+    val notificationAccessGranted by viewModel.notificationAccessGranted.collectAsState()
 
     Column(
         modifier = Modifier
@@ -94,6 +101,85 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel()) {
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 4.dp)
                     )
+                }
+            }
+        }
+
+        // Keepalive card
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(stringResource(R.string.settings_keepalive_title), style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Aggressive mode toggle
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.settings_keepalive_aggressive), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            text = stringResource(R.string.settings_keepalive_aggressive_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = aggressiveEnabled,
+                        onCheckedChange = { viewModel.toggleAggressive(it) }
+                    )
+                }
+
+                if (aggressiveEnabled) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = aggressiveStart,
+                            onValueChange = { viewModel.updateAggressiveStart(it) },
+                            label = { Text(stringResource(R.string.settings_keepalive_start_label)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = aggressiveEnd,
+                            onValueChange = { viewModel.updateAggressiveEnd(it) },
+                            label = { Text(stringResource(R.string.settings_keepalive_end_label)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Notification access
+                OutlinedButton(
+                    onClick = { viewModel.openNotificationAccessSettings() },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        if (notificationAccessGranted)
+                            stringResource(R.string.settings_keepalive_notification_granted)
+                        else
+                            stringResource(R.string.settings_keepalive_notification_not_granted)
+                    )
+                }
+
+                // Auto-start settings (OnePlus/OPPO only)
+                if (viewModel.isOnePlusOrOppo) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = { viewModel.openAutoStartSettings() },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.settings_keepalive_autostart))
+                    }
                 }
             }
         }

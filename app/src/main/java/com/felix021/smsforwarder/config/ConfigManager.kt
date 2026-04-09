@@ -31,7 +31,13 @@ class ConfigManager(private val configFile: File) {
                     "enabled" to rule.enabled
                 )
             },
-            "remote_config_url" to config.remoteConfigUrl
+            "remote_config_url" to config.remoteConfigUrl,
+            "keepalive" to if (config.keepalive != null) {
+                mapOf(
+                    "aggressive_start" to config.keepalive.aggressiveStart,
+                    "aggressive_end" to config.keepalive.aggressiveEnd
+                )
+            } else null
         )
         configFile.writeText(yaml.dump(map))
     }
@@ -48,9 +54,17 @@ class ConfigManager(private val configFile: File) {
                 enabled = map["enabled"] as? Boolean ?: true
             )
         }
+        val keepaliveRaw = data["keepalive"] as? Map<*, *>
+        val keepalive = if (keepaliveRaw != null) {
+            KeepaliveConfig(
+                aggressiveStart = keepaliveRaw["aggressive_start"] as? String ?: "10:00",
+                aggressiveEnd = keepaliveRaw["aggressive_end"] as? String ?: "21:00"
+            )
+        } else null
         return AppConfig(
             rules = rules,
-            remoteConfigUrl = data["remote_config_url"] as? String ?: ""
+            remoteConfigUrl = data["remote_config_url"] as? String ?: "",
+            keepalive = keepalive
         )
     }
 }

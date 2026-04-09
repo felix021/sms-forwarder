@@ -1,6 +1,7 @@
 package com.felix021.smsforwarder.config
 
 import com.felix021.smsforwarder.model.ForwardRule
+import com.felix021.smsforwarder.config.KeepaliveConfig
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
@@ -69,5 +70,40 @@ class ConfigManagerTest {
         assertEquals(1, config.rules.size)
         assertEquals("Code", config.rules[0].name)
         assertEquals("https://remote.example.com", config.remoteConfigUrl)
+    }
+
+    @Test
+    fun `parseYaml parses keepalive config`() {
+        val yaml = """
+            keepalive:
+              aggressive_start: "10:00"
+              aggressive_end: "21:00"
+            rules: []
+        """.trimIndent()
+
+        val config = configManager.parseYaml(yaml)
+        assertNotNull(config.keepalive)
+        assertEquals("10:00", config.keepalive!!.aggressiveStart)
+        assertEquals("21:00", config.keepalive!!.aggressiveEnd)
+    }
+
+    @Test
+    fun `parseYaml returns null keepalive when missing`() {
+        val yaml = "rules: []"
+        val config = configManager.parseYaml(yaml)
+        assertNull(config.keepalive)
+    }
+
+    @Test
+    fun `save and load round-trips keepalive config`() {
+        val config = AppConfig(
+            rules = emptyList(),
+            keepalive = KeepaliveConfig(aggressiveStart = "09:00", aggressiveEnd = "22:00")
+        )
+        configManager.save(config)
+        val loaded = configManager.load()
+        assertNotNull(loaded.keepalive)
+        assertEquals("09:00", loaded.keepalive!!.aggressiveStart)
+        assertEquals("22:00", loaded.keepalive!!.aggressiveEnd)
     }
 }

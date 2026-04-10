@@ -83,7 +83,9 @@ class SmsForwarderService : Service() {
         updateAudioState()
         handler.removeCallbacksAndMessages(null)
         handler.post(scheduleCheckRunnable)
-        handler.postDelayed(catchUpRunnable, if (isAggressiveMode) 5 * 60_000L else 15 * 60_000L)
+        // First catch-up scan runs quickly (30s) to pick up any SMS missed during startup;
+        // subsequent scans use the normal interval.
+        handler.postDelayed(catchUpRunnable, 30_000L)
 
         return START_STICKY
     }

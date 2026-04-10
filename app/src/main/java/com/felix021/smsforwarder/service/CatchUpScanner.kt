@@ -17,8 +17,9 @@ object CatchUpScanner {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS)
             != PackageManager.PERMISSION_GRANTED) return
 
+        // If no SMS has been processed yet, scan from the last hour
         val lastProcessed = SmsForwarderApp.instance.database.receivedSmsDao().getMaxTimestamp()
-            ?: return
+            ?: (System.currentTimeMillis() - 60 * 60 * 1000L)
 
         val cursor = context.contentResolver.query(
             Uri.parse("content://sms/inbox"),

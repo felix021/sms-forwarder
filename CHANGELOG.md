@@ -1,5 +1,13 @@
 # SMS Forwarder — Changelog
 
+## v1.9.2 (versionCode 12) — 2026-04-10
+
+### Bug Fixes
+- **Duplicate forwarding**: Fixed race condition where SmsReceiver, SmsNotificationListener, and CatchUpScanner could all forward the same SMS. Added Mutex for atomic dedup check+insert in SmsProcessor.
+- **All rules matching**: SmsNotificationListener no longer extracts truncated notification text (which matched different rules). Now triggers a CatchUpScanner scan using actual SMS inbox data instead.
+- **First-match enforcement**: Added `RuleEngine.evaluateFirst()` — stops at first matching rule in config order instead of evaluating all.
+- **Laggy forwarding**: CatchUpScanner now defaults to scanning last hour when received_sms table is empty (previously returned early doing nothing). First catch-up scan runs 30s after service start instead of 5–15 minutes.
+
 ## v1.9 (versionCode 10) — 2026-04-09
 
 ### Aggressive Keepalive

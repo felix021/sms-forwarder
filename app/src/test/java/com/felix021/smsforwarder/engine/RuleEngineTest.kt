@@ -58,6 +58,27 @@ class RuleEngineTest {
     }
 
     @Test
+    fun `evaluateFirst returns first matching rule only`() {
+        val rules = listOf(
+            ForwardRule("A", listOf("hello"), "https://a.com", true),
+            ForwardRule("B", listOf("world"), "https://b.com", true),
+            ForwardRule("C", listOf("xyz"), "https://c.com", true)
+        )
+        val result = engine.evaluateFirst(rules, "hello world")
+        assertNotNull(result)
+        assertEquals("A", result!!.name)
+    }
+
+    @Test
+    fun `evaluateFirst returns null when no match`() {
+        val rules = listOf(
+            ForwardRule("A", listOf("hello"), "https://a.com", true)
+        )
+        val result = engine.evaluateFirst(rules, "goodbye")
+        assertNull(result)
+    }
+
+    @Test
     fun `handles invalid regex gracefully`() {
         val rule = ForwardRule(
             name = "BadRegex",

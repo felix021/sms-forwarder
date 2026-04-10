@@ -7,12 +7,17 @@ import com.felix021.smsforwarder.model.ReceivedSms
 import com.felix021.smsforwarder.model.SmsLogEntry
 import com.felix021.smsforwarder.push.FeishuPusher
 import com.felix021.smsforwarder.push.PushRetryWorker
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Shared SMS processing logic used by both SmsReceiver (broadcast) and
  * ServiceKeepAliveWorker (periodic catch-up scan).
  */
 object SmsProcessor {
+
+    /** Serialize dedup-check + insert to prevent race between concurrent paths. */
+    private val dedupLock = Mutex()
 
     /**
      * Process a single SMS: dedup, store, evaluate rules, and forward.
@@ -21,27 +26,28 @@ object SmsProcessor {
     suspend fun process(context: Context, sender: String, body: String, timestamp: Long): Boolean {
         val app = SmsForwarderApp.instance
 
-        // Deduplicate: skip if same sender+body exists within ±5 minutes.
-        // Time window handles differences between System.currentTimeMillis() (broadcast path)
-        // and content://sms date column (catch-up scan path) for the same SMS.
-        val receivedSmsDao = app.database.receivedSmsDao()
-        val window = 5 * 60 * 1000L // 5 minutes
-        if (receivedSmsDao.countByWindow(sender, body, timestamp - window, timestamp + window) > 0) {
-            return false
+        // Atomic dedup check + insert under lock to prevent race conditions
+        // between SmsReceiver, SmsNotificationListener, and CatchUpScanner.
+        val isNew = dedupLock.withLock {
+            val receivedSmsDao = app.database.receivedSmsDao()
+            val window = 5 * 60 * 1000L // 5 minutes
+            if (receivedSmsDao.countByWindow(sender, body, timestamp - window, timestamp + window) > 0) {
+                false
+            } else {
+                receivedSmsDao.insert(ReceivedSms(sender = sender, body = body, timestamp = timestamp))
+                receivedSmsDao.pruneOld()
+                true
+            }
         }
+        if (!isNew) return false
 
-        // Store received SMS
-        receivedSmsDao.insert(ReceivedSms(sender = sender, body = body, timestamp = timestamp))
-        receivedSmsDao.pruneOld()
-
-        // Evaluate rules and forward matches
+        // Evaluate rules — first match wins (rules evaluated in config order)
         val config = app.configManager.load()
-        val matchedRules = app.ruleEngine.evaluate(config.rules, body)
+        val rule = app.ruleEngine.evaluateFirst(config.rules, body)
 
-        if (matchedRules.isNotEmpty()) {
+        if (rule != null) {
             val dao = app.database.smsLogDao()
             val pusher = FeishuPusher(app.httpClient)
-            val rule = matchedRules.first()
 
             val logEntry = SmsLogEntry(
                 sender = sender,

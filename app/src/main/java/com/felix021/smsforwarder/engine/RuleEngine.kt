@@ -30,4 +30,16 @@ class RuleEngine {
             }
         }
     }
+
+    /**
+     * Return the first matching enabled rule, or null.
+     * Rules are evaluated in config order — first match wins.
+     */
+    fun evaluateFirst(rules: List<ForwardRule>, messageBody: String): ForwardRule? {
+        return rules.firstOrNull { rule ->
+            rule.enabled && rule.patterns.any { pattern ->
+                getRegex(pattern)?.containsMatchIn(messageBody) == true
+            }
+        }
+    }
 }
